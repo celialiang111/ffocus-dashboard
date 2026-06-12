@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FFocus - 个人待办四象限</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <span class="brand-mark"><i class="ph ph-check-square-offset"></i></span>
+          <span>FFocus</span>
+          <button class="icon-button sidebar-toggle" id="sidebarToggle" aria-label="折叠侧栏"><i class="ph ph-sidebar-simple"></i></button>
+        </div>
+
+        <nav class="main-nav" aria-label="主要导航">
+          <button class="nav-item active" data-nav="today"><i class="ph ph-check-circle"></i><span>今日待办</span><b id="todayBadge">0</b></button>
+          <button class="nav-item" data-nav="schedule"><i class="ph ph-calendar-blank"></i><span>管理日程</span></button>
+          <button class="nav-item" data-nav="all"><i class="ph ph-tasks-custom"></i><span>全部事项</span></button>
+          <button class="nav-item" data-nav="ideas"><i class="ph ph-lightbulb"></i><span>灵感库</span><b id="ideaBadge">0</b></button>
+        </nav>
+
+        <section class="sidebar-section calendar-section">
+          <div class="section-heading">
+            <span id="calendarMonth"></span>
+            <button class="text-button" id="todayReset">今天</button>
+          </div>
+          <div class="calendar-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+
+        <section class="sidebar-section project-section">
+          <div class="section-heading project-heading"><span>项目分类</span><div><button class="icon-button" id="addProjectButton" aria-label="添加项目分类"><i class="ph ph-plus"></i></button></div></div>
+          <div class="project-list" id="projectList"></div>
+        </section>
+
+        <div class="profile-card">
+          <div class="profile-avatar">C</div>
+          <strong>Cloclo</strong>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="mobileMenu" aria-label="打开侧栏"><i class="ph ph-list"></i></button>
+          <div class="welcome today-greeting">
+            <strong><span id="greetingText">上午好</span>，Cloclo <i>☀️</i></strong>
+            <span id="headerDate"></span>
+          </div>
+          <label class="search-box">
+            <i class="ph ph-magnifying-glass"></i>
+            <input id="searchInput" type="search" placeholder="搜索任务、项目、灵感..." />
+            <kbd>⌘ K</kbd>
+          </label>
+          <div class="topbar-task-actions">
+            <button class="toolbar-filter-button" id="filterToggle"><i class="ph ph-funnel"></i><span>筛选</span><b id="activeFilterCount">0</b></button>
+            <button class="toolbar-add-task" id="addTaskButton"><span class="toolbar-add-icon"><i class="ph ph-plus"></i></span><span><strong>添加事项</strong></span></button>
+          </div>
+          <button class="icon-button settings-button" id="settingsButton" aria-label="设置"><i class="ph ph-gear"></i></button>
+        </header>
+
+        <div class="workspace">
+          <section class="board-toolbar" id="pageToolbar">
+            <div class="overview-title"><strong>今日概览</strong><span>专注当下，再放远一点。</span></div>
+            <div class="overview-metrics">
+              <button class="overview-metric active" data-today-status="all"><i class="preview-icon today-icon"><i class="ph ph-check-circle"></i></i><span><small>今日任务</small><b id="previewToday">0</b></span></button>
+              <button class="overview-metric" data-today-status="done"><i class="preview-icon done-icon"><i class="ph ph-check"></i></i><span><small>已完成</small><b id="previewDone">0</b></span></button>
+              <button class="overview-metric" data-today-status="open"><i class="preview-icon due-icon"><i class="ph ph-alarm"></i></i><span><small>待办</small><b id="previewDue">0</b></span></button>
+              <div class="overview-metric progress-overview active"><i class="progress-ring" id="previewProgressRing"></i><span><small>进度</small><b id="previewProgress">0%</b></span></div>
+            </div>
+          </section>
+
+          <div class="filter-strip" id="filterPanel">
+            <div class="filter-center">
+              <label><select id="projectFilter"><option value="all">全部项目</option></select></label>
+              <label><select id="statusFilter"><option value="all">全部状态</option><option value="open">进行中</option><option value="done">已完成</option></select></label>
+              <label><select id="quadrantFilter"><option value="all">全部象限</option><option value="q1">重要且紧急</option><option value="q2">重要不紧急</option><option value="q3">紧急不重要</option><option value="q4">不重要不紧急</option></select></label>
+            </div>
+            <div class="filter-actions">
+              <button class="completed-toggle" id="completedToggle"><i class="ph ph-eye-slash"></i><span>显示已完成</span><b id="completedCount">0</b></button>
+              <button class="filter-clear" id="clearFilters"><i class="ph ph-arrow-counter-clockwise"></i> 重置</button>
+            </div>
+          </div>
+
+          <section class="quadrant-grid" id="quadrantGrid"></section>
+
+          <section class="schedule-view" id="scheduleView">
+            <div class="schedule-toolbar">
+              <div class="schedule-title">
+                <span class="schedule-title-icon"><i class="ph ph-calendar-blank"></i></span>
+                <div>
+                  <span class="schedule-eyebrow">CALENDAR</span>
+                  <h2>管理日程</h2>
+                  <p>为重要事项预留时间和空间。</p>
+                </div>
+              </div>
+              <div class="schedule-controls">
+                <div class="schedule-navigation">
+                  <button id="schedulePrev" aria-label="上一个周期">‹</button>
+                  <strong id="scheduleRangeLabel"></strong>
+                  <button id="scheduleNext" aria-label="下一个周期">›</button>
+                </div>
+                <button class="schedule-today" id="scheduleToday">今天</button>
+                <div class="schedule-view-tabs" id="scheduleViewTabs">
+                  <button data-schedule-view="month">月</button>
+                  <button class="active" data-schedule-view="week">周</button>
+                  <button data-schedule-view="day">日</button>
+                </div>
+                <button class="schedule-add" id="scheduleAdd"><i class="ph ph-plus"></i> 添加日程</button>
+              </div>
+            </div>
+            <div class="schedule-layout">
+              <aside class="unscheduled-panel">
+                <div class="unscheduled-head"><div><strong>待安排</strong><span>拖入时间槽完成排期</span></div><b id="unscheduledCount">0</b></div>
+                <div class="unscheduled-list" id="unscheduledList"></div>
+              </aside>
+              <div class="schedule-canvas" id="scheduleCanvas"></div>
+            </div>
+          </section>
+
+          <section class="planner-view" id="plannerView">
+            <div class="planner-hero">
+              <div class="planner-heading" data-planner-status="all">
+                <span class="planner-title-icon"><i class="ph ph-tasks-custom"></i></span>
+                <div><span>TASKS</span><h2>全部事项</h2><p>按状态与时间范围，查看接下来要推进的事情。</p></div>
+              </div>
+              <div class="planner-status-tabs" id="plannerStatusTabs">
+                <button data-planner-status="open"><i class="ph ph-question"></i><span>待完成</span><b id="plannerOpenCount">0</b></button>
+                <button data-planner-status="done"><i class="ph ph-check-circle"></i><span>已完成</span><b id="plannerDoneCount">0</b></button>
+              </div>
+            </div>
+            <div class="period-tabs" id="periodTabs">
+              <button class="active" data-period="all">全部</button>
+              <button data-period="tomorrow">明天</button>
+              <button data-period="nextWeek">下周</button>
+              <button data-period="thisMonth">本月</button>
+              <button data-period="nextMonth">下个月</button>
+            </div>
+            <div class="timeline-list" id="timelineList"></div>
+          </section>
+
+          <section class="ideas-view" id="ideasView">
+            <div class="ideas-magazine-hero">
+              <div class="ideas-cover-copy">
+                <span>COLLECT · CONNECT · CREATE</span>
+                <h2>灵感<span>LAB</span></h2>
+                <p>灵感源于生活，散于记录。<br>这里收藏需求和有价值创意的地方。</p>
+              </div>
+              <div class="ideas-cover-art"><i class="ph ph-lightbulb"></i></div>
+              <button class="idea-add-button" id="addIdeaButton"><i class="ph ph-plus"></i> 记录灵感</button>
+            </div>
+            <div class="idea-filter-row">
+              <div><span>按项目浏览</span><small>项目会同时筛选精选与最近灵感</small></div>
+              <div class="idea-project-browser">
+                <button class="idea-project-arrow prev" id="ideaProjectPrev" aria-label="查看前面的项目"><i class="ph ph-caret-right"></i></button>
+                <div id="ideaProjectTabs"></div>
+                <button class="idea-project-arrow next" id="ideaProjectNext" aria-label="查看更多项目"><i class="ph ph-caret-right"></i></button>
+              </div>
+            </div>
+            <section class="featured-ideas-section">
+              <div class="ideas-section-heading"><div><span>EDITOR'S PICK</span><h3>精选灵感</h3></div></div>
+              <div class="featured-ideas-grid" id="featuredIdeas"></div>
+            </section>
+            <section class="recent-ideas-section">
+              <div class="ideas-section-heading"><div><span>RECENT IDEAS</span><h3>最近灵感</h3></div><span>点击任意灵感继续完善</span></div>
+              <div class="recent-ideas-list" id="ideasGrid"></div>
+            </section>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer modal-card task-modal" id="taskDrawer" aria-hidden="true">
+      <div class="drawer-header">
+        <div><span class="eyebrow" id="drawerEyebrow">NEW TASK</span><h2 id="drawerTitle">添加新事项</h2></div>
+        <button class="icon-button" id="closeDrawer" aria-label="关闭"><i class="ph ph-x"></i></button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId" />
+        <label class="field full"><span>事项名称</span><input id="taskTitle" required maxlength="60" placeholder="例如：完成月度复盘报告" /></label>
+        <label class="field full"><span>事项描述</span><textarea id="taskDescription" rows="3" placeholder="添加背景、目标或备注"></textarea></label>
+        <fieldset class="priority-field full">
+          <legend>优先级 <b>必选</b></legend>
+          <label><input type="radio" name="taskPriority" value="q1" required /><span><i class="priority-dot q1-dot"></i> 重要且紧急</span></label>
+          <label><input type="radio" name="taskPriority" value="q2" /><span><i class="priority-dot q2-dot"></i> 重要不紧急</span></label>
+          <label><input type="radio" name="taskPriority" value="q3" /><span><i class="priority-dot q3-dot"></i> 紧急不重要</span></label>
+          <label><input type="radio" name="taskPriority" value="q4" /><span><i class="priority-dot q4-dot"></i> 不重要不紧急</span></label>
+        </fieldset>
+        <label class="field"><span>项目分类</span><select id="taskProject"></select></label>
+        <label class="field"><span>日期（可选）</span><input id="taskDate" type="date" /><small>未选择时默认为今天</small></label>
+        <div class="schedule-options full" id="taskScheduleOptions">
+          <label class="field"><span>开始时间（可选）</span><input id="taskStartTime" type="time" step="1800" /><small>不选择则进入“待安排”</small></label>
+          <label class="field"><span>结束时间（可选）</span><input id="taskEndTime" type="time" step="1800" /><small>开始后默认安排 1 小时</small></label>
+          <label class="field full"><span>循环</span><select id="taskRepeat"><option value="none">不循环</option><option value="daily">每天</option><option value="weekly">每周</option><option value="monthly">每月</option><option value="yearly">每年</option></select></label>
+        </div>
+        <label class="field full"><span>子任务（每行一项）</span><textarea id="taskSubtasks" rows="4" placeholder="整理数据&#10;完成初稿&#10;内部确认"></textarea></label>
+        <div class="form-actions full">
+          <button type="button" class="danger-button" id="deleteTask"><i class="ph ph-trash"></i> 删除</button>
+          <button type="button" class="soft-button" id="completeTask"><i class="ph ph-check"></i> 标记完成</button>
+          <button type="submit" class="primary-button">保存事项</button>
+        </div>
+      </form>
+    </aside>
+
+    <aside class="modal-card project-modal" id="projectModal" aria-hidden="true">
+      <div class="drawer-header">
+        <div><span class="eyebrow" id="projectEyebrow">NEW PROJECT</span><h2 id="projectModalTitle">添加项目分类</h2></div>
+        <button class="icon-button" id="closeProjectModal" aria-label="关闭项目分类窗口"><i class="ph ph-x"></i></button>
+      </div>
+      <form id="projectForm">
+        <input type="hidden" id="originalProjectName" />
+        <label class="field full"><span>分类名称</span><input id="projectNameInput" required maxlength="24" placeholder="例如：个人成长" /></label>
+        <label class="field full"><span>分类颜色</span><div class="color-options" id="projectColorOptions"></div></label>
+        <div class="form-actions full">
+          <button type="button" class="danger-button" id="deleteProject"><i class="ph ph-trash"></i> 删除分类</button>
+          <button type="submit" class="primary-button">保存分类</button>
+        </div>
+      </form>
+    </aside>
+
+    <aside class="modal-card idea-modal" id="ideaModal" aria-hidden="true">
+      <div class="drawer-header">
+        <div><span class="eyebrow" id="ideaEyebrow">NEW IDEA</span><h2 id="ideaModalTitle">记录一个灵感</h2></div>
+        <button class="icon-button" id="closeIdeaModal" aria-label="关闭灵感窗口"><i class="ph ph-x"></i></button>
+      </div>
+      <form id="ideaForm">
+        <input type="hidden" id="ideaId" />
+        <label class="field full"><span>灵感标题</span><input id="ideaTitle" required maxlength="60" placeholder="一句话记住这个念头" /></label>
+        <label class="field full"><span>灵感内容（可选）</span><textarea id="ideaContent" rows="6" placeholder="它是什么？为什么值得留下？"></textarea></label>
+        <label class="field full"><span>所属项目</span><select id="ideaProject"></select></label>
+        <label class="featured-toggle full"><input id="ideaFeatured" type="checkbox" /><span><i class="ph ph-star"></i><strong>加入精选灵感</strong><small>点亮星标后，会展示在灵感库顶部</small></span></label>
+        <div class="form-actions full">
+          <button type="button" class="danger-button" id="deleteIdea"><i class="ph ph-trash"></i> 删除灵感</button>
+          <button type="submit" class="primary-button">保存灵感</button>
+        </div>
+      </form>
+    </aside>
+
+    <div class="toast" id="toast"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
